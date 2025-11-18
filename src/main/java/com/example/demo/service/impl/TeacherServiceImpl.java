@@ -7,6 +7,7 @@ import com.example.demo.dto.TeacherDto;
 import com.example.demo.dto.TeacherWithStudentsDto;
 import com.example.demo.entity.Student;
 import com.example.demo.entity.Teacher;
+import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.TeacherRepo;
 import com.example.demo.service.TeacherService;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +29,7 @@ public class TeacherServiceImpl implements TeacherService {
 
     @Override
     public TeacherDto getTeachersbyEmail(String email){
-        Teacher teacher = teacherRepo.findByEmail(email).orElseThrow(() -> new IllegalArgumentException("Enter Correct id"));
+        Teacher teacher = teacherRepo.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("No Teacher Found"));
         return modelMapper.map(teacher,TeacherDto.class);
     }
 
@@ -41,7 +42,7 @@ public class TeacherServiceImpl implements TeacherService {
     @Override
     public TeacherWithStudentsDto getAllStudentsbyEmail(String email) {
 
-        Teacher teacher = teacherRepo.findByEmail(email).orElseThrow(()->new IllegalArgumentException("No teacher Found"));
+        Teacher teacher = teacherRepo.findByEmail(email).orElseThrow(()->new ResourceNotFoundException("No teacher Found"));
         TeacherWithStudentsDto teacherWithStudentsDto = new TeacherWithStudentsDto();
         teacherWithStudentsDto.setId(teacher.getId());
         teacherWithStudentsDto.setName(teacher.getName());
@@ -78,7 +79,7 @@ public class TeacherServiceImpl implements TeacherService {
 
     @Override
     public TeacherDto updateTeacher(Long id, AddTeacherRequestDto addTeacherRequestDto) {
-        Teacher teacher = teacherRepo.findById(id).orElseThrow(()->new IllegalArgumentException("Teacher not Found"));
+        Teacher teacher = teacherRepo.findById(id).orElseThrow(()->new ResourceNotFoundException("Teacher not Found"));
         modelMapper.map(addTeacherRequestDto,teacher);
         teacher = teacherRepo.save(teacher);
         return modelMapper.map(teacher,TeacherDto.class);
@@ -86,7 +87,7 @@ public class TeacherServiceImpl implements TeacherService {
 
     @Override
     public TeacherDto updateTeacherPartial(Long id, Map<String, Object> updates) {
-        Teacher teacher =  teacherRepo.findById(id).orElseThrow(()->new IllegalArgumentException("ID not found"));
+        Teacher teacher =  teacherRepo.findById(id).orElseThrow(()->new ResourceNotFoundException("ID not found"));
         updates.forEach((field, value)-> {
             switch (field) {
                 case "name":

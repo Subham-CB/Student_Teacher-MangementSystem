@@ -5,6 +5,7 @@ import com.example.demo.dto.StudentDto;
 import com.example.demo.dto.StudentWithTeacherDto;
 import com.example.demo.entity.Student;
 import com.example.demo.entity.Teacher;
+import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.StudentRepo;
 import com.example.demo.repository.TeacherRepo;
 import com.example.demo.service.StudentService;
@@ -48,8 +49,8 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public void assignTeachertoStudent(Long studentId, Long teacherId) {
-        Student student = studentRepo.findById(studentId).orElseThrow(()->new IllegalArgumentException("Student Id not found"));
-        Teacher teacher = teacherRepo.findById(teacherId).orElseThrow(()->new IllegalArgumentException("Teacher Id not found"));
+        Student student = studentRepo.findById(studentId).orElseThrow(()->new ResourceNotFoundException("Student Id not found"));
+        Teacher teacher = teacherRepo.findById(teacherId).orElseThrow(()->new ResourceNotFoundException("Teacher Id not found"));
 
         if (student.getTeachers()==null){
             student.setTeachers(new ArrayList<>());
@@ -65,8 +66,8 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public void removeTeacherFromStudent(Long studentId, Long teacherId) {
-        Student student = studentRepo.findById(studentId).orElseThrow(()->new IllegalArgumentException("Student Id not found"));
-        Teacher teacher = teacherRepo.findById(teacherId).orElseThrow(()->new IllegalArgumentException("Teacher Id not found"));
+        Student student = studentRepo.findById(studentId).orElseThrow(()->new ResourceNotFoundException("Student Id not found"));
+        Teacher teacher = teacherRepo.findById(teacherId).orElseThrow(()->new ResourceNotFoundException("Teacher Id not found"));
 
         if (student.getTeachers()==null){
             student.setTeachers(new ArrayList<>());
@@ -77,12 +78,12 @@ public class StudentServiceImpl implements StudentService {
             studentRepo.save(student);
         }
         else
-            throw new IllegalArgumentException("No such relationship exists");
+            throw new ResourceNotFoundException("No such relationship exists");
     }
 
     @Override
     public  StudentDto getStudentsByEmail(String email){
-        Student students = studentRepo.findByEmail(email).orElseThrow(()-> new IllegalArgumentException("Student not found by Id"));
+        Student students = studentRepo.findByEmail(email).orElseThrow(()-> new ResourceNotFoundException("Student not found by Id"));
         StudentDto studentDto =  modelMapper.map(students, StudentDto.class);
 
         return studentDto;
@@ -100,12 +101,12 @@ public class StudentServiceImpl implements StudentService {
         if (studentRepo.existsById(id))
             studentRepo.deleteById(id);
         else
-            throw new IllegalArgumentException("Student does not exist");
+            throw new ResourceNotFoundException("Student does not exist");
     }
 
     @Override
     public StudentDto updateStudentbyId(Long id, AddStudentRequestDto addStudentRequestDto) {
-            Student student = studentRepo.findById(id).orElseThrow(()->new IllegalArgumentException("Student not found "));
+            Student student = studentRepo.findById(id).orElseThrow(()->new ResourceNotFoundException("Student not found "));
             modelMapper.map(addStudentRequestDto,student);
             student = studentRepo.save(student);
             return modelMapper.map(student,StudentDto.class);
@@ -113,7 +114,7 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public StudentDto updateStudentPartialbyId(Long id, Map<String, Object> updates) {
-        Student student = studentRepo.findById(id).orElseThrow(()->new IllegalArgumentException("Student not found "));
+        Student student = studentRepo.findById(id).orElseThrow(()->new ResourceNotFoundException("Student not found "));
         updates.forEach((field,value)->{
             switch (field) {
                 case "name":

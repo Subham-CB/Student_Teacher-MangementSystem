@@ -36,7 +36,7 @@ public class TeacherControllerTest {
 
     @Test
     void getAllTeacherTest() throws Exception{
-        List<TeacherDto> teacherDtoList = Arrays.asList(new TeacherDto(1L,"Emily","Java"),new TeacherDto(2L,"MnM","Python"));
+        List<TeacherDto> teacherDtoList = Arrays.asList(new TeacherDto(1L,"Emily","Java","Emily@gmail.com"),new TeacherDto(2L,"MnM","Python","MnM@gmail.com"));
         Mockito.when(teacherService.getAllTeachers()).thenReturn(teacherDtoList);
 
         mockMvc.perform(get("/teacher"))
@@ -49,7 +49,7 @@ public class TeacherControllerTest {
 
             @Test
             void createTeachers() throws Exception{
-                AddTeacherRequestDto teacherDto = new AddTeacherRequestDto("JAVA","John");
+                AddTeacherRequestDto teacherDto = new AddTeacherRequestDto("JAVA","John","John@gmail.com");
 
                 TeacherDto saved = new TeacherDto();
                 saved.setId(1L);
